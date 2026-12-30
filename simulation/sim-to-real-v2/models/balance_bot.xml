@@ -1,0 +1,105 @@
+<mujoco model="BalanceBot">
+
+    <compiler angle="radian"/>
+
+    <option timestep="0.002"
+            gravity="0 0 -9.81"/>
+
+    <default>
+        <joint damping="0.001"/>
+        <geom friction="1.0 0.005 0.0001"/>
+    </default>
+
+    <worldbody>
+
+        <!-- Ground -->
+        <geom name="ground"
+              type="plane"
+              size="5 5 0.1"
+              rgba="0.8 0.8 0.8 1"/>
+
+        <light pos="0 -3 3"
+               dir="0 1 -1"/>
+
+        <!-- Robot -->
+        <!-- V2: wheel center 0.0325 m above ground. Total robot 0.650 kg measured; wheel masses remain estimates. -->
+        <body name="chassis"
+              pos="0 0 0.06">
+
+            <freejoint/>
+
+            <!-- V2 mass split: measured total 0.650 kg, assumed 0.040 kg/wheel;
+                 remainder 0.570 kg is modeled as rigid chassis, including motors and battery.
+                 Measured whole-robot COM: 0.040 m above ground (0.0075 m above axle).
+                 Assuming the wheels' COM is on the axle, chassis COM ~= 0.00855 m
+                 above axle, thus z = -0.01895 relative to this chassis origin.
+                 Inertias estimated from a 0.04 x 0.08 x 0.125 m bounding box,
+                 NOT experimentally identified. Replace when component masses are available. -->
+            <inertial pos="0 0 -0.01895" mass="0.570"
+                      diaginertia="0.00104619 0.00081819 0.00038000"/>
+            <!-- Collision geometry is still a provisional, simplified chassis box.
+                 The measured extremities span +90/-35 mm from axle; the latter
+                 would pass below a flat ground in the standing pose, so do not
+                 force those extremes into a single solid collision box. -->
+            <geom name="chassis_geom"
+                  type="box"
+                  size="0.02 0.04 0.04"
+                  pos="0 0 0"
+                  rgba="0.2 0.4 0.8 1"/>
+
+            <!-- Measured wheel-center spacing: 0.170 m; wheel radius: 0.0325 m. -->
+            <!-- Left wheel -->
+            <body name="left_wheel"
+                  pos="0 0.085 -0.0275">
+
+                <joint name="left_joint"
+                       type="hinge"
+                       axis="0 1 0"/>
+
+                <geom name="left_wheel_geom"
+                      type="cylinder"
+                      size="0.0325 0.012"
+                      quat="0.707107 0.707107 0 0"
+                      mass="0.04"
+                      rgba="0.1 0.1 0.1 1"/>
+
+            </body>
+
+            <!-- Right wheel -->
+            <body name="right_wheel"
+                  pos="0 -0.085 -0.0275">
+
+                <joint name="right_joint"
+                       type="hinge"
+                       axis="0 1 0"/>
+
+                <geom name="right_wheel_geom"
+                      type="cylinder"
+                      size="0.0325 0.012"
+                      quat="0.707107 0.707107 0 0"
+                      mass="0.04"
+                      rgba="0.1 0.1 0.1 1"/>
+
+            </body>
+
+        </body>
+
+    </worldbody>
+
+    <actuator>
+
+        <motor name="left_motor"
+               joint="left_joint"
+               gear="1"
+               ctrllimited="true"
+               ctrlrange="-0.05 0.05"/>
+
+        <motor name="right_motor"
+               joint="right_joint"
+               gear="1"
+               ctrllimited="true"
+               ctrlrange="-0.05 0.05"/>
+
+    </actuator>
+
+</mujoco>

@@ -1,0 +1,42 @@
+<mujoco model="BalanceBot_JGA25_370_65mm">
+    <compiler angle="radian"/>
+    <option timestep="0.002" gravity="0 0 -9.81" integrator="implicitfast"/>
+    <default>
+        <joint damping="0.001"/>
+        <geom friction="1.0 0.005 0.0001"/>
+    </default>
+    <worldbody>
+        <geom name="ground" type="plane" size="5 5 0.1" rgba="0.8 0.8 0.8 1"/>
+        <light pos="0 -3 3" dir="0 1 -1"/>
+        <!-- wheel axis: 0.0325 m above ground; chassis origin is 0.075 m above axis -->
+        <body name="chassis" pos="0 0 0.1075">
+            <freejoint/>
+            <!-- Placeholder 350 g for frame + electronics + battery; replace after weighing. -->
+            <geom name="chassis_geom" type="box" size="0.02 0.04 0.075"
+                  pos="0 0 0.03" mass="0.35" rgba="0.2 0.4 0.8 1"/>
+            <!-- Motor housings attached to chassis. Mass 88 g EACH is from reference listing, not verified for purchased batch. -->
+            <geom name="left_motor_housing" type="cylinder" size="0.0125 0.018"
+                  pos="0 0.04 -0.075" quat="0.70710678 0.70710678 0 0"
+                  mass="0.088" contype="0" conaffinity="0" rgba="0.55 0.55 0.55 1"/>
+            <geom name="right_motor_housing" type="cylinder" size="0.0125 0.018"
+                  pos="0 -0.04 -0.075" quat="0.70710678 0.70710678 0 0"
+                  mass="0.088" contype="0" conaffinity="0" rgba="0.55 0.55 0.55 1"/>
+            <body name="left_wheel" pos="0 0.058 -0.075">
+                <joint name="left_joint" type="hinge" axis="0 1 0"/>
+                <!-- Purchased wheel diameter 65 mm. Wheel mass is placeholder. -->
+                <geom name="left_wheel_geom" type="cylinder" size="0.0325 0.012"
+                      quat="0.70710678 0.70710678 0 0" mass="0.04" rgba="0.1 0.1 0.1 1"/>
+            </body>
+            <body name="right_wheel" pos="0 -0.058 -0.075">
+                <joint name="right_joint" type="hinge" axis="0 1 0"/>
+                <geom name="right_wheel_geom" type="cylinder" size="0.0325 0.012"
+                      quat="0.70710678 0.70710678 0 0" mass="0.04" rgba="0.1 0.1 0.1 1"/>
+            </body>
+        </body>
+    </worldbody>
+    <actuator>
+        <!-- Torque commands are computed by motor_model.py; ranges must cover driver-limited torque. -->
+        <motor name="left_motor" joint="left_joint" gear="1" ctrllimited="true" ctrlrange="-0.17 0.17"/>
+        <motor name="right_motor" joint="right_joint" gear="1" ctrllimited="true" ctrlrange="-0.17 0.17"/>
+    </actuator>
+</mujoco>

@@ -1,0 +1,25 @@
+# Local environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.pt
+*.pth
+*.npz
+*.zip
+*.log
+data/
+results/
+outputs/
+checkpoints/
